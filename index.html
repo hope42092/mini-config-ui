@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-swe-agent · 供应商配置</title>
+<style>
+  :root{
+    --bg:#1d1d1f; --card:#28282a; --card-hover:#2e2e30; --border:#37373a;
+    --text:#f0f0f0; --muted:#98989d; --faint:#6f6f72;
+    --primary:#e8733f; --primary-hover:#f08050;
+    --input:#2c2c2e; --input-border:#3f3f42;
+    --danger:#e5534b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  svg{display:block}
+
+  .topbar{
+    height:60px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;position:sticky;top:0;background:var(--bg);z-index:10;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand h1{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;
+    background:var(--primary);color:#fff;border-radius:10px;font-size:13.5px;font-weight:500;
+    transition:background .15s ease;white-space:nowrap;
+  }
+  .btn-primary:hover{background:var(--primary-hover)}
+  .btn-primary:disabled{opacity:.55;cursor:default}
+
+  .list{max-width:1080px;margin:0 auto;padding:4px 24px 56px}
+  .card{
+    display:flex;align-items:center;gap:16px;padding:14px 18px 14px 22px;
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    margin-bottom:12px;transition:border-color .15s ease,background .15s ease;
+  }
+  .card:hover{background:var(--card-hover);border-color:#454548}
+  .card-main{min-width:0;flex:1}
+  .card-title{display:flex;align-items:center;gap:8px;min-width:0}
+  .card-title h3{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-url{
+    margin-top:4px;font-size:12.5px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .card-actions{display:flex;align-items:center;gap:2px;flex:none}
+  .icon-btn{
+    width:32px;height:32px;border-radius:7px;display:grid;place-items:center;
+    color:#a0a0a4;transition:background .12s ease,color .12s ease;
+  }
+  .icon-btn:hover{background:#3a3a3c;color:#ececec}
+  .icon-btn.busy{opacity:.45;pointer-events:none}
+  .icon-btn.danger:hover{background:rgba(229,83,75,.14);color:#ef6b63}
+
+  .empty{
+    border:1px dashed #3f3f42;border-radius:10px;padding:48px 20px;text-align:center;
+    color:var(--faint);font-size:13.5px;
+  }
+
+  /* ---------- 表单 ---------- */
+  .overlay{
+    position:fixed;inset:0;background:#1c1c1e;z-index:50;overflow-y:auto;
+    display:none;
+  }
+  .overlay.open{display:block}
+  .form-shell{max-width:780px;margin:0 auto;padding:26px 32px 96px}
+  .form-head{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+  .form-head .back{
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    color:#b5b5b5;
+  }
+  .form-head .back:hover{background:#2c2c2e;color:#fff}
+  .form-head h2{font-size:17px;font-weight:600}
+
+  .field{margin-bottom:26px}
+  .field > label{
+    display:block;font-size:13px;color:#d8d8d8;font-weight:500;margin-bottom:8px;
+  }
+  .req{color:var(--primary);margin-left:2px}
+  .hint{font-size:12px;color:#8a8a8a;margin-top:7px;line-height:1.5}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  input[type=text],input[type=password],select,textarea{
+    width:100%;height:46px;background:var(--input);border:1px solid var(--input-border);
+    border-radius:8px;color:#ececec;font-size:14px;padding:0 14px;outline:none;
+    transition:border-color .12s ease,box-shadow .12s ease;
+  }
+  textarea{height:auto;padding:11px 14px;resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:#6f6f6f}
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--primary);box-shadow:0 0 0 3px rgba(232,115,63,.12);
+  }
+  input:disabled{opacity:.55;cursor:not-allowed}
+  select{
+    appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238c8c8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;
+  }
+  option{background:#2c2c2e;color:#eee}
+  .key-wrap{position:relative}
+  .key-wrap input{padding-right:46px}
+  .eye{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:34px;height:34px;border-radius:7px;display:grid;place-items:center;color:#8f8f8f;
+  }
+  .eye:hover{background:#343434;color:#ddd}
+
+  .model-box{border:1px solid #3a3a3c;border-radius:10px;background:#232325;overflow:hidden}
+  .model-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:15px 16px;
+  }
+  .model-head h4{font-size:13.5px;font-weight:500;color:#d6d6d6}
+  .model-actions{display:flex;gap:8px}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+    background:#313133;border:1px solid #414144;border-radius:7px;
+    font-size:13px;color:#dedede;transition:background .12s ease;
+  }
+  .btn-ghost:hover{background:#3a3a3c}
+  .btn-ghost:disabled{opacity:.5;cursor:default}
+  .model-empty{
+    padding:16px;border-top:1px solid #343436;color:#7a7a7a;font-size:13px;
+  }
+  .model-row{
+    display:grid;grid-template-columns:1fr 1fr 34px;gap:10px;align-items:center;
+    padding:11px 16px;border-top:1px solid #343436;
+  }
+  .model-row input{height:40px;font-size:13px}
+  .model-row .icon-btn{width:34px;height:34px}
+
+  .form-foot{
+    position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;
+    padding:18px 0 20px;background:linear-gradient(180deg,rgba(28,28,30,0),#1c1c1e 34%);
+  }
+  .btn-cancel{
+    height:40px;padding:0 18px;border-radius:8px;background:#2b2b2b;
+    border:1px solid #3a3a3a;color:#ddd;font-size:14px;
+  }
+  .btn-cancel:hover{background:#353535}
+
+  /* ---------- toast / 菜单 ---------- */
+  .toasts{position:fixed;right:22px;bottom:22px;z-index:100;display:flex;flex-direction:column;gap:8px}
+  .toast{
+    min-width:220px;max-width:420px;padding:11px 14px;border-radius:9px;
+    background:#2c2c2e;border:1px solid #414144;color:#e4e4e4;font-size:13px;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);animation:in .16s ease;
+  }
+  .toast.ok{border-color:rgba(78,168,107,.55)}
+  .toast.err{border-color:rgba(229,83,75,.6)}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .menu{
+    position:fixed;min-width:150px;background:#2c2c2e;border:1px solid #414144;
+    border-radius:8px;padding:5px;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .menu button{
+    display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:6px;
+    font-size:13px;color:#ddd;text-align:left;
+  }
+  .menu button:hover{background:#363636}
+  .menu button.danger{color:#ef6b63}
+  .menu button:disabled{opacity:.5;cursor:default}
+  .menu-sep{height:1px;background:#414144;margin:5px 6px}
+
+  .confirm-pop{
+    position:fixed;z-index:130;width:224px;background:#2c2c2e;border:1px solid #454548;
+    border-radius:10px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.5);animation:in .16s ease;
+  }
+  .confirm-title{font-size:13.5px;font-weight:600;color:#eee;margin-bottom:6px}
+  .confirm-msg{font-size:12.5px;line-height:1.5;color:#a5a5a8;word-break:break-word}
+  .confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .confirm-actions button{height:30px;padding:0 13px;border-radius:7px;font-size:12.5px;font-weight:500}
+  .confirm-cancel{background:#38383a;color:#ddd}
+  .confirm-cancel:hover{background:#444447}
+  .confirm-ok{background:var(--danger);color:#fff}
+  .confirm-ok:hover{filter:brightness(1.1)}
+  .confirm-ok:disabled{opacity:.5;cursor:default}
+
+  @media (max-width:720px){
+    .topbar{padding:0 16px}
+    .list{padding:4px 16px 50px}
+    .row2{grid-template-columns:1fr}
+    .form-shell{padding:20px 18px 90px}
+    .model-row{grid-template-columns:1fr 34px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>mini-swe-agent</h1>
+  </div>
+  <button class="btn-primary" id="addBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    添加供应商
+  </button>
+</header>
+
+<main class="list" id="list"></main>
+
+<div class="overlay" id="overlay">
+  <div class="form-shell">
+    <div class="form-head">
+      <button class="back" id="backBtn" title="返回">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h2 id="formTitle">添加供应商</h2>
+    </div>
+
+    <div class="field">
+      <label for="fId">供应商标识<span class="req">*</span></label>
+      <input id="fId" type="text" placeholder="my-provider" autocomplete="off" spellcheck="false">
+      <p class="hint">配置文件中的唯一标识符，只能使用小写字母、数字和连字符</p>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="fName">名称<span class="req">*</span></label>
+        <input id="fName" type="text" placeholder="例如：Claude 官方">
+      </div>
+      <div class="field">
+        <label for="fNotes">备注</label>
+        <input id="fNotes" type="text" placeholder="例如：公司专用账号">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fWebsite">官网链接</label>
+      <input id="fWebsite" type="text" placeholder="https://example.com（可选）" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label for="fFormat">接口格式</label>
+      <select id="fFormat"></select>
+    </div>
+
+    <div class="field">
+      <label for="fKey">API Key</label>
+      <div class="key-wrap">
+        <input id="fKey" type="password" placeholder="只需要填这里，下方配置会自动填充" autocomplete="off">
+        <button class="eye" id="eyeBtn" title="显示/隐藏">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+      </div>
+      <p class="hint" id="keyHint">API Key 会写入 mini-swe-agent 配置，按所选接口格式自动对应到正确的环境变量。</p>
+    </div>
+
+    <div class="field">
+      <label for="fBase">Base URL<span class="req">*</span></label>
+      <input id="fBase" type="text" placeholder="https://api.example.com/v1" spellcheck="false">
+      <p class="hint" id="baseHint"></p>
+    </div>
+
+    <div class="field">
+      <div class="model-box">
+        <div class="model-head">
+          <h4>模型配置</h4>
+          <div class="model-actions">
+            <button class="btn-ghost" id="fetchModels">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+              获取模型列表
+            </button>
+            <button class="btn-ghost" id="addModel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              添加模型
+            </button>
+          </div>
+        </div>
+        <div id="modelList"><div class="model-empty">暂无模型配置</div></div>
+      </div>
+    </div>
+
+    <div class="form-foot">
+      <button class="btn-cancel" id="cancelBtn">取消</button>
+      <button class="btn-primary" id="saveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const ICONS = {
+  play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6.5l8 5.5-8 5.5z"/></svg>',
+  square: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>',
+  pencil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 6.5l3 3"/></svg>',
+  more: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6.5 7l.8 13h9.4l.8-13"/></svg>',
+  copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  minus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 12h12"/></svg>'
+};
+
+
+let STATE = { providers: [], formats: [], envFile: "" };
+let editing = null;
+let menuEl = null;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...options
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* ignore */ }
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function toast(message, kind = "") {
+  const box = document.createElement("div");
+  box.className = "toast " + kind;
+  box.textContent = message;
+  $("#toasts").appendChild(box);
+  setTimeout(() => { box.style.opacity = "0"; box.style.transition = "opacity .25s"; }, 3200);
+  setTimeout(() => box.remove(), 3600);
+}
+
+
+
+function cardHTML(p) {
+  const url = p.websiteUrl || p.baseUrl || "—";
+  return `
+    <div class="card" data-id="${esc(p.id)}">
+      <div class="card-main">
+        <div class="card-title"><h3>${esc(p.name)}</h3></div>
+        <div class="card-url">${esc(url)}</div>
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn act-remove" data-act="remove" title="移除当前生效配置">${ICONS.minus}</button>
+        <button class="icon-btn act-edit" data-act="edit" title="编辑">${ICONS.pencil}</button>
+        <button class="icon-btn act-more" data-act="more" title="更多">${ICONS.more}</button>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const list = $("#list");
+  if (!STATE.providers.length) {
+    list.innerHTML = '<div class="empty">还没有供应商，点击右上角「添加供应商」开始</div>';
+  } else {
+    list.innerHTML = STATE.providers.map(cardHTML).join("");
+  }
+}
+
+async function loadState() {
+  STATE = await api("/api/state");
+  render();
+}
+
+$("#list").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("[data-act]");
+  if (!btn) return;
+  const card = btn.closest(".card");
+  const id = card?.dataset.id;
+  if (!id) return;
+  const act = btn.dataset.act;
+  if (act === "edit") return openForm(id).catch(err => toast(err.message, "err"));
+  if (act === "more") return showMenu(btn, id);
+  if (act === "remove") return runAction(btn, "/api/provider/unapply", id, (r) => {
+    toast("已移除当前生效配置", "ok");
+    STATE = r.state; render();
+  });
+});
+
+async function runAction(btn, path, id, onOk) {
+  btn.classList.add("busy");
+  try {
+    const r = await api(path, { method: "POST", body: JSON.stringify({ id }) });
+    onOk(r);
+  } catch (err) {
+    toast(err.message || "操作失败", "err");
+  } finally {
+    btn.classList.remove("busy");
+  }
+}
+
+function showMenu(anchor, id) {
+  closeMenu();
+  const rect = anchor.getBoundingClientRect();
+  const menu = document.createElement("div");
+  menu.className = "menu";
+  menu.style.top = Math.min(rect.bottom + 6, window.innerHeight - 196) + "px";
+  menu.style.left = Math.min(rect.left - 100, window.innerWidth - 170) + "px";
+  menu.innerHTML = `
+    <button data-menu="copy">${ICONS.copy} 复制</button>
+    <button data-menu="config">${ICONS.square} 配置</button>
+    <button data-menu="test">${ICONS.play} 检测</button>
+    <div class="menu-sep"></div>
+    <button data-menu="delete" class="danger">${ICONS.trash} 删除</button>`;
+  document.body.appendChild(menu);
+  menuEl = menu;
+  menu.addEventListener("click", async (ev) => {
+    const item = ev.target.closest("[data-menu]");
+    if (!item) return;
+    const action = item.dataset.menu;
+    closeMenu();
+    if (action === "copy") {
+      try { await navigator.clipboard.writeText(id); toast("已复制标识 " + id, "ok"); }
+      catch (e) { toast("复制失败", "err"); }
+    }
+    if (action === "config") {
+      item.disabled = true;
+      try {
+        const r = await api("/api/provider/apply", { method: "POST", body: JSON.stringify({ id }) });
+        toast(`已写入配置 · ${r.model}`, "ok");
+        STATE = r.state; render();
+      } catch (err) { toast(err.message || "配置失败", "err"); }
+    }
+    if (action === "test") {
+      item.disabled = true;
+      try {
+        const r = await api("/api/provider/test", { method: "POST", body: JSON.stringify({ id }) });
+        toast(`连接正常 · ${r.latencyMs} ms · ${r.modelCount} 个模型`, "ok");
+      } catch (err) { toast(err.message || "检测失败", "err"); }
+    }
+    if (action === "delete") {
+      confirmInline(ev, "删除", `确定删除供应商「${id}」吗？`, "删除", async () => {
+        const r = await api("/api/provider/delete", { method: "POST", body: JSON.stringify({ id }) });
+        STATE = r.state; render(); toast("已删除", "ok");
+      });
+    }
+  });
+}
+
+// 页面内确认弹窗（替代原生 confirm，兼容 webview/嵌入式预览）
+let confirmEl = null;
+function confirmInline(ev, title, message, okText, onConfirm) {
+  if (confirmEl) confirmEl.remove();
+  const box = document.createElement("div");
+  box.className = "confirm-pop";
+  const btnRect = ev ? ev.target.getBoundingClientRect() : null;
+  box.innerHTML = `
+    <div class="confirm-title">${esc(title)}</div>
+    <div class="confirm-msg">${esc(message)}</div>
+    <div class="confirm-actions">
+      <button class="confirm-cancel">取消</button>
+      <button class="confirm-ok">${esc(okText)}</button>
+    </div>`;
+  document.body.appendChild(box);
+  if (btnRect) {
+    const left = Math.max(8, Math.min(btnRect.left - 40, window.innerWidth - 240));
+    box.style.left = left + "px";
+    box.style.top = Math.min(btnRect.bottom + 6, window.innerHeight - 150) + "px";
+  } else {
+    box.style.left = (window.innerWidth / 2 - 110) + "px";
+    box.style.top = (window.innerHeight / 2 - 60) + "px";
+  }
+  confirmEl = box;
+  const cleanup = () => { if (confirmEl === box) confirmEl = null; box.remove(); };
+  box.querySelector(".confirm-cancel").addEventListener("click", cleanup);
+  box.querySelector(".confirm-ok").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    try { await onConfirm(); cleanup(); }
+    catch (err) { e.target.disabled = false; toast(err.message || "操作失败", "err"); }
+  });
+}
+
+function closeMenu() {
+  if (menuEl) { menuEl.remove(); menuEl = null; }
+}
+document.addEventListener("click", (ev) => {
+  if (menuEl && !ev.target.closest(".menu") && !ev.target.closest('[data-act="more"]')) closeMenu();
+  if (confirmEl && !ev.target.closest(".confirm-pop") && !ev.target.closest(".menu")) {
+    confirmEl.remove(); confirmEl = null;
+  }
+});
+
+/* ---------- 表单 ---------- */
+function fillFormats() {
+  const sel = $("#fFormat");
+  sel.innerHTML = STATE.formats
+    .map(f => `<option value="${esc(f.id)}">${esc(f.label)}</option>`)
+    .join("");
+}
+
+function setFormatsHint() {
+  const id = $("#fFormat").value;
+  const map = {
+    openai: ["https://api.openai.com/v1", "写入 OPENAI_API_KEY / OPENAI_API_BASE"],
+    anthropic: ["https://api.anthropic.com", "写入 ANTHROPIC_API_KEY / ANTHROPIC_API_BASE"],
+    gemini: ["https://generativelanguage.googleapis.com/v1beta", "写入 GEMINI_API_KEY / GEMINI_API_BASE"],
+    openrouter: ["https://openrouter.ai/api/v1", "写入 OPENROUTER_API_KEY / OPENROUTER_API_BASE"]
+  };
+  const [placeholder, hint] = map[id] || ["", ""];
+  $("#fBase").placeholder = placeholder;
+  $("#baseHint").textContent = hint;
+}
+
+function renderModels() {
+  const box = $("#modelList");
+  if (!editing.models || !editing.models.length) {
+    box.innerHTML = '<div class="model-empty">暂无模型配置</div>';
+    return;
+  }
+  box.innerHTML = editing.models.map((m, i) => `
+    <div class="model-row" data-index="${i}">
+      <input class="m-id" type="text" value="${esc(m.id || "")}" placeholder="模型 ID，例如 claude-opus-4-6-20260205" spellcheck="false">
+      <input class="m-name" type="text" value="${esc(m.name || "")}" placeholder="显示名称（可选）">
+      <button class="icon-btn danger m-del" title="移除">${ICONS.x}</button>
+    </div>`).join("");
+  box.querySelectorAll(".model-row").forEach((row) => {
+    const idx = Number(row.dataset.index);
+    row.querySelector(".m-id").addEventListener("input", (e) => { editing.models[idx].id = e.target.value; });
+    row.querySelector(".m-name").addEventListener("input", (e) => { editing.models[idx].name = e.target.value; });
+    row.querySelector(".m-del").addEventListener("click", () => {
+      editing.models.splice(idx, 1); renderModels();
+    });
+  });
+}
+
+
+function collectForm() {
+  return {
+    id: $("#fId").value.trim(),
+    name: $("#fName").value.trim(),
+    notes: $("#fNotes").value.trim(),
+    websiteUrl: $("#fWebsite").value.trim(),
+    apiFormat: $("#fFormat").value,
+    apiKey: $("#fKey").value.trim(),
+    baseUrl: $("#fBase").value.trim(),
+    official: !!editing.official,
+    models: (editing.models || []).filter(m => (m.id || "").trim())
+  };
+}
+
+async function openForm(id) {
+  closeMenu();
+  if (id) {
+    const p = await api("/api/provider?id=" + encodeURIComponent(id));
+    editing = JSON.parse(JSON.stringify(p));
+    $("#formTitle").textContent = "编辑供应商";
+  } else {
+    editing = { id: "", name: "", notes: "", websiteUrl: "", apiFormat: "openai", apiKey: "", baseUrl: "", official: false, models: [] };
+    $("#formTitle").textContent = "添加供应商";
+  }
+  fillFormats();
+  $("#fId").value = editing.id || "";
+  $("#fId").disabled = !!id;
+  $("#fName").value = editing.name || "";
+  $("#fNotes").value = editing.notes || "";
+  $("#fWebsite").value = editing.websiteUrl || "";
+  $("#fFormat").value = editing.apiFormat || "openai";
+  $("#fKey").value = editing.apiKey || "";
+  $("#fBase").value = editing.baseUrl || "";
+  setFormatsHint();
+  renderModels();
+  $("#overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("#fId").focus(), 30);
+}
+
+function closeForm() {
+  $("#overlay").classList.remove("open");
+  document.body.style.overflow = "";
+  editing = null;
+}
+
+$("#addBtn").addEventListener("click", () => openForm(null).catch(err => toast(err.message, "err")));
+$("#backBtn").addEventListener("click", closeForm);
+$("#cancelBtn").addEventListener("click", closeForm);
+$("#fFormat").addEventListener("change", setFormatsHint);
+$("#eyeBtn").addEventListener("click", () => {
+  const input = $("#fKey");
+  input.type = input.type === "password" ? "text" : "password";
+});
+$("#addModel").addEventListener("click", () => {
+  if (!editing.models) editing.models = [];
+  editing.models.push({ id: "", name: "" });
+  renderModels();
+  const rows = $("#modelList").querySelectorAll(".model-row");
+  rows[rows.length - 1]?.querySelector(".m-id").focus();
+});
+
+$("#fetchModels").addEventListener("click", async () => {
+  const btn = $("#fetchModels");
+  btn.disabled = true;
+  const original = btn.innerHTML;
+  btn.textContent = "获取中…";
+  try {
+    const payload = { provider: collectForm() };
+    const r = await api("/api/provider/models", { method: "POST", body: JSON.stringify(payload) });
+    if (!r.models.length) throw new Error("接口没有返回任何模型");
+    editing.models = r.models;
+    renderModels();
+    toast(`已获取 ${r.models.length} 个模型`, "ok");
+  } catch (err) {
+    toast(err.message || "获取模型列表失败", "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+});
+
+$("#saveBtn").addEventListener("click", async () => {
+  const data = collectForm();
+  if (!data.id) return toast("请填写供应商标识", "err");
+  if (!/^[a-z0-9-]{2,64}$/.test(data.id)) return toast("标识只能使用小写字母、数字和连字符", "err");
+  if (!data.name) return toast("请填写名称", "err");
+  const isExisting = STATE.providers.some(p => p.id === data.id);
+  if (isExisting && data.id !== (editing.id || "")) {
+    return toast("该标识已存在", "err");
+  }
+  const btn = $("#saveBtn");
+  btn.disabled = true;
+  try {
+    const r = await api("/api/provider/save", { method: "POST", body: JSON.stringify(data) });
+    STATE = r.state;
+    render();
+    closeForm();
+    if (r.applied) toast(`已保存并生效 · ${r.applied.model}`, "ok");
+    else if (r.applyError) toast("已保存（未生效：" + r.applyError + "）", "err");
+    else toast("已保存（该供应商未配置模型，未写入）", "ok");
+  } catch (err) {
+    toast(err.message || "保存失败", "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (menuEl) return closeMenu();
+    if ($("#overlay").classList.contains("open")) closeForm();
+  }
+});
+
+loadState()
+  .then(() => { if (location.hash === "#new") openForm(null); })
+  .catch(err => toast("加载失败：" + err.message, "err"));
+</script>
+</body>
+</html>
